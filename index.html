@@ -98,5 +98,28 @@
       });
     }
 </script>
+<div id="bannerActualizacion" style="display:none; position:fixed; bottom:15px; left:50%; transform:translateX(-50%); background:#0056b3; color:#fff; padding:12px 18px; border-radius:30px; box-shadow:0 4px 12px rgba(0,0,0,0.4); z-index:9999; font-family:sans-serif; font-size:14px; align-items:center; gap:12px;">
+    <span>🔄 Nueva versión disponible</span>
+    <button onclick="window.location.reload()" style="background:#ffc107; color:#222; border:none; padding:6px 12px; border-radius:15px; font-weight:bold; cursor:pointer;">Actualizar</button>
+</div>
+
+<script>
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").then((reg) => {
+        reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+                if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                    document.getElementById("bannerActualizacion").style.display = "flex";
+                }
+            });
+        });
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+        document.getElementById("bannerActualizacion").style.display = "flex";
+    });
+}
+</script>
 </body>
 </html>

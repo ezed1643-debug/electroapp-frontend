@@ -6,25 +6,32 @@
     <title>Agregar Componente</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; padding: 20px; transition: 0.3s; margin: 0; }
-        .contenedor { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s; box-sizing: border-box; width: 100%; }
-        h2 { color: #333; border-bottom: 2px solid #0056b3; padding-bottom: 10px; transition: 0.3s; font-size: 20px; }
+        .contenedor { max-width: 600px; margin: 0 auto 20px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s; box-sizing: border-box; width: 100%; }
+        h2, h3 { color: #333; border-bottom: 2px solid #0056b3; padding-bottom: 10px; transition: 0.3s; margin-top: 0; }
+        h2 { font-size: 20px; }
+        h3 { font-size: 17px; }
         label { font-weight: bold; margin-top: 10px; display: block; color: #555; }
-        input, select { width: 100%; padding: 10px; margin: 5px 0 20px 0; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; transition: 0.3s; background-color: white; color: #333; }
-        button { background-color: #28a745; color: white; border: none; padding: 12px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold; transition: 0.3s; }
-        button:hover { background-color: #218838; }
+        input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; transition: 0.3s; background-color: white; color: #333; }
+        .fila-doble { display: flex; gap: 10px; }
+        .fila-doble > div { flex: 1; }
+        button, .btn-link { background-color: #28a745; color: white; border: none; padding: 12px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 15px; font-weight: bold; transition: 0.3s; text-align: center; text-decoration: none; display: inline-block; box-sizing: border-box; }
+        button:hover, .btn-link:hover { opacity: 0.9; }
         button:disabled { background-color: #6c757d; cursor: not-allowed; }
+        .btn-azul { background-color: #0056b3; }
+        .btn-cian { background-color: #17a2b8; }
+        .grupo-botones { display: flex; gap: 10px; margin-bottom: 15px; }
         
-        .mensaje { padding: 15px; margin-top: 20px; border-radius: 5px; display: none; font-weight: bold; text-align: center; }
+        .mensaje { padding: 12px; margin-top: 15px; border-radius: 5px; display: none; font-weight: bold; text-align: center; }
         .exito { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-        .cargando { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; display: none; text-align: center; padding: 15px; margin-top: 20px; border-radius: 5px; font-weight: bold; }
+        .cargando { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; display: none; text-align: center; padding: 12px; margin-top: 15px; border-radius: 5px; font-weight: bold; }
     </style>
 
     <!-- ================= INICIO MODO OSCURO INDESTRUCTIBLE ================= -->
     <style>
         body.dark-mode { background-color: #121212; color: #e0e0e0; }
         body.dark-mode .contenedor { background-color: #1e1e2d; color: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.5); }
-        body.dark-mode h2 { color: #4da3ff; border-bottom-color: #0f3460; }
+        body.dark-mode h2, body.dark-mode h3 { color: #4da3ff; border-bottom-color: #0f3460; }
         body.dark-mode input, body.dark-mode select { background-color: #2a2a35; color: white; border: 1px solid #444; }
         body.dark-mode input:focus, body.dark-mode select:focus { border-color: #4da3ff; }
         body.dark-mode label { color: #aaa; }
@@ -65,7 +72,7 @@
 
 <div class="contenedor">
     <h2>➕ Agregar al Inventario (Auto-Datasheet)</h2>
-    <p>Ingresa el MPN exacto y selecciona su categoría. El enlace de datasheet se generará automáticamente.</p>
+    <p>Ingresa el MPN exacto, categoría y dónde se guarda.</p>
     
     <label for="mpn">Manufacturer Part Number (MPN):</label>
     <input type="text" id="mpn" placeholder="Ej: LM358P" required>
@@ -85,6 +92,17 @@
         <option value="Módulos y RF">Módulos y RF</option>
         <option value="Otros">Otros</option>
     </select>
+
+    <div class="fila-doble">
+        <div>
+            <label for="ubicacion">Ubicación (Cajón/Estante):</label>
+            <input type="text" id="ubicacion" placeholder="Ej: Cajón A3">
+        </div>
+        <div>
+            <label for="encapsulado">Encapsulado:</label>
+            <input type="text" id="encapsulado" placeholder="Ej: TO-220, DIP-8, SMD">
+        </div>
+    </div>
     
     <label for="stock">Cantidad Inicial en Stock:</label>
     <input type="number" id="stock" placeholder="Ej: 50" min="0" value="0" required>
@@ -95,10 +113,26 @@
     <div id="mensaje" class="mensaje"></div>
 </div>
 
+<div class="contenedor">
+    <h3>📂 Respaldo e Importación Masiva</h3>
+    <div class="grupo-botones">
+        <a href="https://electro-api-backend.onrender.com/exportar/csv" class="btn-link btn-azul" download>⬇️ Exportar CSV</a>
+        <a href="https://electro-api-backend.onrender.com/exportar/json" class="btn-link btn-cian" download>⬇️ Exportar JSON</a>
+    </div>
+    <label for="archivoCsv">Importar desde planilla CSV (columnas: mpn, categoria, stock, ubicacion, encapsulado):</label>
+    <input type="file" id="archivoCsv" accept=".csv">
+    <button id="btnImportar" class="btn-azul" onclick="importarCsv()">⬆️ Subir e Importar CSV</button>
+    <div id="msgImport" class="mensaje"></div>
+</div>
+
 <script>
+    const API_URL = "https://electro-api-backend.onrender.com";
+
     async function guardarComponente() {
         const mpn = document.getElementById("mpn").value.trim();
         const categoria = document.getElementById("categoria").value;
+        const ubicacion = document.getElementById("ubicacion").value.trim();
+        const encapsulado = document.getElementById("encapsulado").value.trim();
         const stock = document.getElementById("stock").value;
         const btn = document.getElementById("btnGuardar");
         const divCargando = document.getElementById("cargando");
@@ -114,10 +148,16 @@
         divCargando.style.display = "block";
 
         try {
-            const respuesta = await fetch("https://electro-api-backend.onrender.com/agregar_componente_web", {
+            const respuesta = await fetch(`${API_URL}/agregar_componente_web`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ mpn: mpn, nombre: categoria, stock: parseInt(stock, 10) || 0 })
+                body: JSON.stringify({
+                    mpn: mpn,
+                    nombre: categoria,
+                    stock: parseInt(stock, 10) || 0,
+                    ubicacion: ubicacion,
+                    encapsulado: encapsulado
+                })
             });
             const data = await respuesta.json();
             
@@ -129,6 +169,8 @@
                 divMensaje.innerText = "✅ " + data.mensaje;
                 document.getElementById("mpn").value = "";
                 document.getElementById("categoria").selectedIndex = 0;
+                document.getElementById("ubicacion").value = "";
+                document.getElementById("encapsulado").value = "";
                 document.getElementById("stock").value = "0";
             } else {
                 divMensaje.className = "mensaje error";
@@ -139,6 +181,38 @@
             divMensaje.style.display = "block";
             divMensaje.className = "mensaje error";
             divMensaje.innerText = "❌ Error de conexión con el servidor.";
+        }
+        btn.disabled = false;
+    }
+
+    async function importarCsv() {
+        const input = document.getElementById("archivoCsv");
+        const btn = document.getElementById("btnImportar");
+        const msg = document.getElementById("msgImport");
+        if (!input.files.length) { alert("Selecciona un archivo .csv primero."); return; }
+
+        const formData = new FormData();
+        formData.append("archivo", input.files[0]);
+
+        btn.disabled = true;
+        msg.style.display = "none";
+
+        try {
+            const res = await fetch(`${API_URL}/importar/csv`, { method: "POST", body: formData });
+            const data = await res.json();
+            msg.style.display = "block";
+            if (res.ok) {
+                msg.className = "mensaje exito";
+                msg.innerText = "✅ " + data.mensaje;
+                input.value = "";
+            } else {
+                msg.className = "mensaje error";
+                msg.innerText = "❌ " + (data.detail || "Error al importar.");
+            }
+        } catch (e) {
+            msg.style.display = "block";
+            msg.className = "mensaje error";
+            msg.innerText = "❌ Error de conexión al subir el archivo.";
         }
         btn.disabled = false;
     }
