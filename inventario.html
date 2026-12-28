@@ -2,66 +2,49 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Inventario de Componentes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; padding: 15px; margin: 0; box-sizing: border-box; transition: 0.3s; }
-        .contenedor { width: 100%; max-width: 1100px; margin: 0 auto; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); box-sizing: border-box; transition: 0.3s; }
-        .tabla-responsiva { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 15px; }
-        .cabecera { display: flex; flex-direction: column; gap: 10px; border-bottom: 2px solid #0056b3; padding-bottom: 10px; transition: 0.3s; }
-        @media(min-width: 768px) { .cabecera { flex-direction: row; justify-content: space-between; align-items: center; } }
-        h2 { color: #333; margin: 0; font-size: 20px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; padding: 15px; margin: 0; transition: 0.3s; }
+        .contenedor { max-width: 1100px; margin: 0 auto; background: white; padding: 18px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s; }
+        h2 { color: #333; margin-top: 0; border-bottom: 2px solid #0056b3; padding-bottom: 8px; }
 
-        .filtros { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-        @media(min-width: 768px) { .filtros { flex-direction: row; width: auto; } }
+        .filtros { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .filtros input, .filtros select { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; flex: 1; min-width: 180px; }
 
-        .buscador, .selector-categoria { padding: 10px 14px; width: 100%; border: 1px solid #ccc; border-radius: 20px; font-size: 15px; outline: none; box-sizing: border-box; transition: 0.3s; background-color: white; color: #333; }
-        @media(min-width: 768px) {
-            .buscador { width: 260px; }
-            .selector-categoria { width: 200px; }
-        }
-        
-        table { width: 100%; border-collapse: collapse; min-width: 750px; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; transition: 0.3s; font-size: 14px; }
-        th { background-color: #0056b3; color: white; }
-        tr:hover { background-color: #f1f1f1; }
-        
-        .badge-categoria { display: inline-block; padding: 3px 8px; border-radius: 12px; background-color: #e9ecef; color: #333; font-size: 12px; }
-        .texto-sec { color: #555; font-size: 13px; }
+        .tabla-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { border-bottom: 1px solid #ddd; padding: 10px 8px; text-align: left; white-space: nowrap; }
+        th { background-color: #0056b3; color: white; position: sticky; top: 0; }
+        tr:hover { background-color: rgba(0,86,179,0.05); }
 
-        button { border: none; border-radius: 5px; cursor: pointer; transition: 0.3s; }
-        .btn-borrar { background-color: #dc3545; color: white; padding: 6px 9px; }
-        .btn-editar { background-color: #ffc107; color: #222; padding: 6px 9px; margin-right: 4px; }
-        .btn-pdf { background-color: #17a2b8; color: white; padding: 6px 10px; font-weight: bold; border-radius: 5px; text-decoration: none; display: inline-block; }
-        
-        .controles-stock { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: bold; }
-        .btn-stock { background-color: #e9ecef; color: #333; padding: 4px 8px; font-size: 12px; border-radius: 4px; }
-        .btn-stock:disabled { opacity: 0.5; cursor: not-allowed; }
+        .stock-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+        .btn-stock { background: #e9ecef; color: #222; border: 1px solid #ccc; border-radius: 4px; width: 26px; height: 26px; cursor: pointer; font-weight: bold; }
+        .btn-editar { background: #17a2b8; color: white; border: none; padding: 6px 9px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .btn-borrar { background: #dc3545; color: white; border: none; padding: 6px 9px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .link-ds { color: #0056b3; text-decoration: none; font-weight: bold; }
+        .link-ds:hover { text-decoration: underline; }
 
-        /* Modal edición rápida */
-        .modal-fondo { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 15px; }
-        .modal-caja { background: white; padding: 20px; border-radius: 10px; width: 100%; max-width: 380px; box-sizing: border-box; }
-        .modal-caja h3 { margin-top: 0; color: #0056b3; }
-        .modal-caja label { font-weight: bold; display: block; margin-top: 10px; font-size: 14px; }
-        .modal-caja input { width: 100%; padding: 9px; margin-top: 4px; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; font-size: 15px; }
-        .modal-acciones { display: flex; gap: 10px; margin-top: 18px; }
-        .modal-acciones button { flex: 1; padding: 10px; font-weight: bold; color: white; }
-        .btn-guardar { background: #28a745; }
-        .btn-cancelar { background: #6c757d; }
+        .modal-fondo { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 1000; align-items: center; justify-content: center; padding: 15px; }
+        .modal-caja { background: white; padding: 20px; border-radius: 10px; width: 100%; max-width: 400px; box-sizing: border-box; }
+        .modal-caja h3 { margin-top: 0; }
+        .modal-caja label { display: block; font-weight: bold; margin-top: 10px; font-size: 14px; }
+        .modal-caja input { width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .modal-acciones { display: flex; gap: 10px; margin-top: 15px; justify-content: flex-end; }
+        .btn-guardar { background: #28a745; color: white; border: none; padding: 9px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-cancelar { background: #6c757d; color: white; border: none; padding: 9px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
     </style>
 
-    <!-- ================= INICIO MODO OSCURO INDESTRUCTIBLE ================= -->
+    <!-- ================= MODO OSCURO INDESTRUCTIBLE ================= -->
     <style>
         body.dark-mode { background-color: #121212; color: #e0e0e0; }
         body.dark-mode .contenedor, body.dark-mode .modal-caja { background-color: #1e1e2d; color: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.5); }
-        body.dark-mode h2, body.dark-mode .modal-caja h3 { color: #4da3ff; border-bottom-color: #0f3460; }
-        body.dark-mode th { background-color: #0f3460; color: white; border-bottom: none; }
-        body.dark-mode td { border-bottom-color: #2a2a35; }
-        body.dark-mode tr:hover { background-color: #2a2a35; }
-        body.dark-mode input, body.dark-mode select { background-color: #2a2a35; color: white; border: 1px solid #444; }
-        body.dark-mode .badge-categoria { background-color: #2a2a35; color: #9ec5fe; }
-        body.dark-mode .texto-sec { color: #bbb; }
-        body.dark-mode .btn-stock { background-color: #333; color: white; }
+        body.dark-mode h2 { color: #4da3ff; border-bottom-color: #0f3460; }
+        body.dark-mode .filtros input, body.dark-mode .filtros select, body.dark-mode .modal-caja input { background-color: #2a2a35; color: #fff; border-color: #444; }
+        body.dark-mode th { background-color: #0f3460; }
+        body.dark-mode td { border-bottom-color: #333; }
+        body.dark-mode .btn-stock { background: #2a2a35; color: #fff; border-color: #555; }
+        body.dark-mode .link-ds { color: #4da3ff; }
     </style>
     <script>
         function blindarModoOscuro() {
@@ -71,7 +54,7 @@
                     if (document.body) document.body.classList.add('dark-mode');
                     return;
                 }
-            } catch(e) {}
+            } catch (e) {}
             if (localStorage.getItem('tema') === 'oscuro') {
                 document.documentElement.classList.add('dark-mode');
                 if (document.body) document.body.classList.add('dark-mode');
@@ -79,7 +62,6 @@
         }
         blindarModoOscuro();
         document.addEventListener("DOMContentLoaded", blindarModoOscuro);
-        document.addEventListener("click", blindarModoOscuro);
         window.addEventListener('message', (event) => {
             if (event.data.tema === 'oscuro') {
                 document.documentElement.classList.add('dark-mode');
@@ -90,46 +72,46 @@
             }
         });
     </script>
-    <!-- ================= FIN MODO OSCURO INDESTRUCTIBLE ================= -->
 </head>
 <body>
 
 <div class="contenedor">
-    <div class="cabecera">
-        <h2>📦 Inventario General</h2>
-        <div class="filtros">
-            <select id="filtroCategoria" class="selector-categoria" onchange="filtrarTabla()">
-                <option value="">Todas las categorías</option>
-            </select>
-            <input type="text" id="inputBuscador" class="buscador" placeholder="🔍 MPN, ubicación o encapsulado..." oninput="filtrarTabla()">
-        </div>
+    <h2>📦 Inventario de Componentes</h2>
+
+    <div class="filtros">
+        <input type="text" id="buscador" placeholder="Buscar por MPN, ubicación o encapsulado..." oninput="renderizarTabla()">
+        <select id="filtroCategoria" onchange="renderizarTabla()">
+            <option value="">Todas las categorías</option>
+        </select>
     </div>
-    
-    <div class="tabla-responsiva">
+
+    <div class="tabla-wrap">
         <table>
             <thead>
                 <tr>
                     <th>MPN</th>
                     <th>Categoría</th>
+                    <th>Stock</th>
                     <th>Ubicación</th>
                     <th>Encapsulado</th>
-                    <th>Stock</th>
                     <th>Datasheet</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
-            <tbody id="cuerpoTabla"></tbody>
+            <tbody id="cuerpoTabla">
+                <tr><td colspan="7">Cargando inventario...</td></tr>
+            </tbody>
         </table>
     </div>
 </div>
 
-<!-- Modal para editar Ubicación y Encapsulado -->
-<div id="modalEditar" class="modal-fondo">
+<!-- Modal editar ubicación y encapsulado -->
+<div id="modalDetalles" class="modal-fondo">
     <div class="modal-caja">
-        <h3 id="tituloModal">Editar componente</h3>
+        <h3 id="tituloEditar">Editar detalles</h3>
         <input type="hidden" id="editId">
-        <label for="editUbicacion">Ubicación (Cajón/Estante):</label>
-        <input type="text" id="editUbicacion" placeholder="Ej: Gaveta B2">
+        <label for="editUbicacion">Ubicación:</label>
+        <input type="text" id="editUbicacion" placeholder="Ej: Cajón A3">
         <label for="editEncapsulado">Encapsulado:</label>
         <input type="text" id="editEncapsulado" placeholder="Ej: TO-220, DIP-8, SMD">
         <div class="modal-acciones">
@@ -140,152 +122,138 @@
 </div>
 
 <script>
-    let componentesDB = [];
-    const API_URL = 'https://electro-api-backend.onrender.com';
+    const API_URL = "https://electro-api-backend.onrender.com";
+    let componentes = [];
 
-    async function cargarDatosDesdeServidor() {
-        const cuerpo = document.getElementById("cuerpoTabla");
-        cuerpo.innerHTML = "<tr><td colspan='7' style='text-align:center;'>Cargando inventario...</td></tr>";
+    async function cargarInventario() {
+        const tbody = document.getElementById("cuerpoTabla");
         try {
-            const respuesta = await fetch(`${API_URL}/componentes`);
-            if (!respuesta.ok) throw new Error();
-            componentesDB = await respuesta.json();
-            actualizarOpcionesCategoria();
-            filtrarTabla();
-        } catch (error) {
-            cuerpo.innerHTML = `<tr><td colspan='7' style='text-align:center; color:red;'>❌ Error conectando al servidor.</td></tr>`;
+            const res = await fetch(`${API_URL}/componentes`);
+            if (!res.ok) throw new Error("Error HTTP " + res.status);
+            componentes = await res.json();
+            poblarCategorias();
+            renderizarTabla();
+        } catch (e) {
+            tbody.innerHTML = `<tr><td colspan="7" style="color:red;">Error al cargar el inventario: ${e.message}</td></tr>`;
         }
     }
 
-    function actualizarOpcionesCategoria() {
+    function poblarCategorias() {
         const select = document.getElementById("filtroCategoria");
-        const seleccionActual = select.value;
-        const categorias = [...new Set(componentesDB.map(c => (c.nombre || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+        const actual = select.value;
+        const cats = [...new Set(componentes.map(c => c.nombre).filter(Boolean))].sort();
         select.innerHTML = '<option value="">Todas las categorías</option>';
-        categorias.forEach(cat => {
-            const option = document.createElement("option");
-            option.value = cat;
-            option.textContent = cat;
-            select.appendChild(option);
+        cats.forEach(cat => {
+            select.innerHTML += `<option value="${cat}">${cat}</option>`;
         });
-        if (categorias.includes(seleccionActual)) select.value = seleccionActual;
+        select.value = actual;
     }
 
-    function renderizarTabla(datos) {
-        const cuerpo = document.getElementById("cuerpoTabla");
-        cuerpo.innerHTML = "";
-        if (datos.length === 0) {
-            cuerpo.innerHTML = "<tr><td colspan='7' style='text-align:center;'>No hay componentes que coincidan.</td></tr>";
+    function renderizarTabla() {
+        const q = document.getElementById("buscador").value.trim().toLowerCase();
+        const cat = document.getElementById("filtroCategoria").value;
+        const tbody = document.getElementById("cuerpoTabla");
+
+        const filtrados = componentes.filter(c => {
+            if (cat && c.nombre !== cat) return false;
+            if (!q) return true;
+            return (c.mpn || "").toLowerCase().includes(q)
+                || (c.ubicacion || "").toLowerCase().includes(q)
+                || (c.encapsulado || "").toLowerCase().includes(q)
+                || (c.nombre || "").toLowerCase().includes(q);
+        });
+
+        if (!filtrados.length) {
+            tbody.innerHTML = '<tr><td colspan="7">No se encontraron componentes.</td></tr>';
             return;
         }
-        datos.forEach(comp => {
-            const urlSeguraPDF = `https://www.alldatasheet.com/view.jsp?Searchword=${encodeURIComponent(comp.mpn)}`;
-            const ubic = comp.ubicacion || "—";
-            const enc = comp.encapsulado || "—";
-            let fila = `<tr>
-                <td><strong>${comp.mpn}</strong></td>
-                <td><span class="badge-categoria">${comp.nombre || "Sin categoría"}</span></td>
-                <td class="texto-sec">${ubic}</td>
-                <td class="texto-sec">${enc}</td>
+
+        tbody.innerHTML = filtrados.map(c => {
+            const ds = c.datasheet_url || `https://www.alldatasheet.com/view.jsp?Searchword=${encodeURIComponent(c.mpn)}`;
+            const ubicEsc = (c.ubicacion || "").replace(/'/g, "\\'");
+            const encEsc = (c.encapsulado || "").replace(/'/g, "\\'");
+            const mpnEsc = (c.mpn || "").replace(/'/g, "\\'");
+            return `<tr>
+                <td><strong>${c.mpn}</strong></td>
+                <td>${c.nombre}</td>
                 <td>
-                    <div class="controles-stock">
-                        <button class="btn-stock" onclick="modificarStock(${comp.id}, ${comp.stock - 1})" ${comp.stock <= 0 ? 'disabled' : ''}>🔽</button>
-                        <span style="${comp.stock <= 5 ? 'color: #ff6b6b;' : ''}">${comp.stock}</span>
-                        <button class="btn-stock" onclick="modificarStock(${comp.id}, ${comp.stock + 1})">🔼</button>
-                    </div>
+                    <span class="stock-ctrl">
+                        <button class="btn-stock" onclick="ajustarStock(${c.id}, ${c.stock - 1})">-</button>
+                        <strong>${c.stock}</strong>
+                        <button class="btn-stock" onclick="ajustarStock(${c.id}, ${c.stock + 1})">+</button>
+                    </span>
                 </td>
-                <td><a href="${urlSeguraPDF}" target="_blank" rel="noopener noreferrer" class="btn-pdf">📄 PDF</a></td>
-                <td style="white-space:nowrap;">
-                    <button class="btn-editar" title="Editar ubicación y encapsulado" onclick="abrirModal(${comp.id})">✏️</button>
-                    <button class="btn-borrar" onclick='borrarComponente(${comp.id}, "${comp.mpn}")'>🗑️</button>
+                <td>${c.ubicacion || "—"}</td>
+                <td>${c.encapsulado || "—"}</td>
+                <td><a class="link-ds" href="${ds}" target="_blank" rel="noopener">Ver PDF</a></td>
+                <td>
+                    <button class="btn-editar" onclick="abrirModal(${c.id}, '${mpnEsc}', '${ubicEsc}', '${encEsc}')">Editar</button>
+                    <button class="btn-borrar" onclick="borrarComponente(${c.id}, '${mpnEsc}')">Borrar</button>
                 </td>
             </tr>`;
-            cuerpo.innerHTML += fila;
-        });
+        }).join("");
     }
 
-    function abrirModal(id) {
-        const comp = componentesDB.find(c => c.id === id);
-        if (!comp) return;
-        document.getElementById("editId").value = comp.id;
-        document.getElementById("tituloModal").innerText = `Editar: ${comp.mpn}`;
-        document.getElementById("editUbicacion").value = comp.ubicacion || "";
-        document.getElementById("editEncapsulado").value = comp.encapsulado || "";
-        document.getElementById("modalEditar").style.display = "flex";
+    async function ajustarStock(id, nuevoStock) {
+        if (nuevoStock < 0) return;
+        const res = await fetch(`${API_URL}/componentes/${id}/stock`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nuevo_stock: nuevoStock })
+        });
+        if (res.ok) {
+            const comp = componentes.find(c => c.id === id);
+            if (comp) comp.stock = nuevoStock;
+            renderizarTabla();
+        }
+    }
+
+    function abrirModal(id, mpn, ubicacion, encapsulado) {
+        document.getElementById("editId").value = id;
+        document.getElementById("tituloEditar").textContent = `Editar: ${mpn}`;
+        document.getElementById("editUbicacion").value = ubicacion;
+        document.getElementById("editEncapsulado").value = encapsulado;
+        document.getElementById("modalDetalles").style.display = "flex";
     }
 
     function cerrarModal() {
-        document.getElementById("modalEditar").style.display = "none";
+        document.getElementById("modalDetalles").style.display = "none";
     }
 
     async function guardarDetalles() {
         const id = parseInt(document.getElementById("editId").value, 10);
         const ubicacion = document.getElementById("editUbicacion").value.trim();
         const encapsulado = document.getElementById("editEncapsulado").value.trim();
-        try {
-            const res = await fetch(`${API_URL}/componentes/${id}/detalles`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ubicacion, encapsulado })
-            });
-            if (!res.ok) throw new Error();
-            const idx = componentesDB.findIndex(c => c.id === id);
-            if (idx > -1) {
-                componentesDB[idx].ubicacion = ubicacion;
-                componentesDB[idx].encapsulado = encapsulado;
+
+        const res = await fetch(`${API_URL}/componentes/${id}/detalles`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ubicacion, encapsulado })
+        });
+        if (res.ok) {
+            const comp = componentes.find(c => c.id === id);
+            if (comp) {
+                comp.ubicacion = ubicacion;
+                comp.encapsulado = encapsulado;
             }
             cerrarModal();
-            filtrarTabla();
-        } catch (e) {
-            alert("❌ Error al actualizar ubicación/encapsulado.");
+            renderizarTabla();
+        } else {
+            alert("No se pudo guardar.");
         }
-    }
-
-    async function modificarStock(id, nuevoStock) {
-        if (nuevoStock < 0) return;
-        const idx = componentesDB.findIndex(c => c.id === id);
-        if (idx > -1) {
-            componentesDB[idx].stock = nuevoStock;
-            filtrarTabla();
-        }
-        try {
-            const res = await fetch(`${API_URL}/componentes/${id}/stock`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nuevo_stock: nuevoStock })
-            });
-            if (!res.ok) throw new Error();
-        } catch (e) {
-            alert("❌ Error al guardar el stock.");
-            cargarDatosDesdeServidor();
-        }
-    }
-
-    function filtrarTabla() {
-        const texto = document.getElementById("inputBuscador").value.toLowerCase().trim();
-        const categoriaSeleccionada = document.getElementById("filtroCategoria").value.toLowerCase().trim();
-        const filtrados = componentesDB.filter(comp => {
-            const mpn = (comp.mpn || "").toLowerCase();
-            const cat = (comp.nombre || "").toLowerCase().trim();
-            const ubic = (comp.ubicacion || "").toLowerCase();
-            const enc = (comp.encapsulado || "").toLowerCase();
-            const coincideTexto = !texto || mpn.includes(texto) || cat.includes(texto) || ubic.includes(texto) || enc.includes(texto);
-            const coincideCategoria = !categoriaSeleccionada || cat === categoriaSeleccionada;
-            return coincideTexto && coincideCategoria;
-        });
-        renderizarTabla(filtrados);
     }
 
     async function borrarComponente(id, mpn) {
-        if (!confirm(`¿Eliminar permanentemente ${mpn}?`)) return;
-        try {
-            const respuesta = await fetch(`${API_URL}/componentes/${id}`, { method: "DELETE" });
-            if (respuesta.ok) cargarDatosDesdeServidor();
-            else alert("❌ Error al eliminar.");
-        } catch (e) { alert("❌ Error de conexión."); }
+        if (!confirm(`¿Eliminar ${mpn} del inventario?`)) return;
+        const res = await fetch(`${API_URL}/componentes/${id}`, { method: "DELETE" });
+        if (res.ok) {
+            componentes = componentes.filter(c => c.id !== id);
+            poblarCategorias();
+            renderizarTabla();
+        }
     }
 
-    window.onload = cargarDatosDesdeServidor;
+    window.onload = cargarInventario;
 </script>
 </body>
 </html>
