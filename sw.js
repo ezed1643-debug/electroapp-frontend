@@ -1,4 +1,4 @@
-const CACHE_NAME = "electroapp-v3.1";
+const CACHE_NAME = "electroapp-v3.2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

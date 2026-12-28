@@ -2,124 +2,242 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>ElectroApp - Dashboard</title>
-    
-    <!-- Etiquetas PWA y Bloqueo estricto de Zoom en Celulares -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0056b3">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
+    <title>ElectroApp</title>
+    <link rel="manifest" href="/manifest.json">
     <style>
-        body, html { margin: 0; padding: 0; height: 100%; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; transition: background-color 0.3s; }
-        .dashboard { display: flex; height: 100vh; width: 100vw; }
-        
-        /* Sidebar base */
-        .sidebar { width: 260px; background-color: #0056b3; color: white; display: flex; flex-direction: column; z-index: 10; transition: 0.3s; }
-        .sidebar-header { padding: 20px; text-align: center; background-color: #004494; font-size: 24px; font-weight: bold; border-bottom: 1px solid #003377; transition: 0.3s; }
-        .sidebar-menu { list-style: none; padding: 0; margin: 0; flex-grow: 1; }
-        .sidebar-menu li { border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .sidebar-menu a { display: block; color: white; text-decoration: none; padding: 18px 20px; font-size: 16px; transition: 0.3s; }
-        .sidebar-menu a:hover { background-color: #003377; border-left: 5px solid #ffc107; }
-        
-        /* Botón Modo Oscuro */
-        .btn-oscuro { background-color: rgba(0,0,0,0.2); color: white; border: none; padding: 15px; font-size: 16px; cursor: pointer; transition: 0.3s; text-align: left; padding-left: 20px; }
-        .btn-oscuro:hover { background-color: rgba(0,0,0,0.4); }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #222;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
 
-        .contenido { flex-grow: 1; background-color: #f0f2f5; position: relative; transition: 0.3s; }
-        iframe { width: 100%; height: 100%; border: none; display: block; }
+        header {
+            background-color: #0056b3;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
 
-        /* --- REGLAS MODO OSCURO (Dashboard) --- */
-        body.dark-mode .sidebar { background-color: #1a1a2e; }
-        body.dark-mode .sidebar-header { background-color: #16213e; border-bottom-color: #0f3460; }
-        body.dark-mode .sidebar-menu a:hover { background-color: #0f3460; }
-        body.dark-mode .contenido { background-color: #121212; }
-        body.dark-mode .btn-oscuro { background-color: #0f3460; }
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
 
-        /* Adaptación para pantallas pequeñas (Celulares) */
-        @media (max-width: 768px) {
-            .dashboard { flex-direction: column; }
-            .sidebar { width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; }
-            .sidebar-header { width: 100%; padding: 10px; font-size: 20px; }
-            .sidebar-menu { display: flex; width: 100%; overflow-x: auto; }
-            .sidebar-menu li { flex: 1; text-align: center; }
-            .sidebar-menu a { padding: 10px; font-size: 14px; white-space: nowrap; }
-            .btn-oscuro { width: 100%; text-align: center; padding: 10px; }
+        #appVersion {
+            font-size: 0.6em;
+            font-weight: normal;
+            opacity: 0.8;
+        }
+
+        .btn-tema {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            background-color: #ffffff;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+        }
+
+        nav button {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 10px;
+            border: none;
+            background: transparent;
+            color: #444;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        nav button.activo {
+            color: #0056b3;
+            border-bottom-color: #0056b3;
+            background-color: rgba(0,86,179,0.06);
+        }
+
+        main {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Banner de actualización */
+        #bannerActualizacion {
+            display: none;
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0056b3;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            z-index: 9999;
+            font-size: 14px;
+            align-items: center;
+            gap: 12px;
+            white-space: nowrap;
+        }
+
+        #bannerActualizacion button {
+            background: #ffc107;
+            color: #222;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Modo Oscuro */
+        body.dark-mode {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        body.dark-mode header {
+            background-color: #0f3460;
+        }
+        body.dark-mode nav {
+            background-color: #1e1e2d;
+            border-bottom-color: #333;
+        }
+        body.dark-mode nav button {
+            color: #bbb;
+        }
+        body.dark-mode nav button.activo {
+            color: #4da3ff;
+            border-bottom-color: #4da3ff;
+            background-color: rgba(77,163,255,0.08);
+        }
+        body.dark-mode #bannerActualizacion {
+            background: #0f3460;
+            border: 1px solid #4da3ff;
         }
     </style>
 </head>
 <body>
 
-<div class="dashboard">
-    <div class="sidebar">
-        <div class="sidebar-header">⚡ ElectroApp</div>
-        <ul class="sidebar-menu">
-            <li><a href="inventario.html" target="marco_principal">📦 Inventario</a></li>
-            <li><a href="nuevo_componente.html" target="marco_principal">➕ Agregar</a></li>
-            <li><a href="proyectos.html" target="marco_principal">🛠️ Proyectos</a></li>
-            <li><a href="herramientas.html" target="marco_principal">🧮 Utilidades</a></li>
-        </ul>
-        <button class="btn-oscuro" onclick="toggleTema()" id="btnTema">🌙 Modo Oscuro</button>
-    </div>
+<header>
+    <h1>⚡ ElectroApp <small id="appVersion"></small></h1>
+    <button class="btn-tema" id="btnTema" onclick="alternarTema()">🌙 Oscuro</button>
+</header>
 
-    <div class="contenido">
-        <iframe name="marco_principal" id="iframePrincipal" src="inventario.html" onload="sincronizarTemaIframe()"></iframe>
-    </div>
-</div>
+<nav>
+    <button class="activo" onclick="cargarPagina('inventario.html', this)">📦 Inventario</button>
+    <button onclick="cargarPagina('nuevo_componente.html', this)">➕ Agregar / CSV</button>
+    <button onclick="cargarPagina('proyectos.html', this)">🛠️ Proyectos</button>
+</nav>
 
-<script>
-    if (localStorage.getItem('tema') === 'oscuro') {
-        document.body.classList.add('dark-mode');
-        document.getElementById('btnTema').innerText = "☀️ Modo Claro";
-    }
+<main>
+    <iframe id="visor" src="inventario.html"></iframe>
+</main>
 
-    function toggleTema() {
-        const esOscuro = document.body.classList.toggle('dark-mode');
-        const temaActual = esOscuro ? 'oscuro' : 'claro';
-        
-        document.getElementById('btnTema').innerText = esOscuro ? "☀️ Modo Claro" : "🌙 Modo Oscuro";
-        localStorage.setItem('tema', temaActual);
-        
-        sincronizarTemaIframe();
-    }
-
-    function sincronizarTemaIframe() {
-        const temaActual = localStorage.getItem('tema') || 'claro';
-        const iframe = document.getElementById('iframePrincipal');
-        if (iframe && iframe.contentWindow) {
-            iframe.contentWindow.postMessage({ tema: temaActual }, '*');
-        }
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js')
-          .then(reg => console.log('Service Worker registrado con éxito'))
-          .catch(err => console.log('Error al registrar Service Worker:', err));
-      });
-    }
-</script>
-<div id="bannerActualizacion" style="display:none; position:fixed; bottom:15px; left:50%; transform:translateX(-50%); background:#0056b3; color:#fff; padding:12px 18px; border-radius:30px; box-shadow:0 4px 12px rgba(0,0,0,0.4); z-index:9999; font-family:sans-serif; font-size:14px; align-items:center; gap:12px;">
+<div id="bannerActualizacion">
     <span>🔄 Nueva versión disponible</span>
-    <button onclick="window.location.reload()" style="background:#ffc107; color:#222; border:none; padding:6px 12px; border-radius:15px; font-weight:bold; cursor:pointer;">Actualizar</button>
+    <button onclick="window.location.reload()">Actualizar</button>
 </div>
 
 <script>
-if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js").then((reg) => {
-        reg.addEventListener("updatefound", () => {
-            const newWorker = reg.installing;
-            if (!newWorker) return;
-            newWorker.addEventListener("statechange", () => {
-                if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                    document.getElementById("bannerActualizacion").style.display = "flex";
-                }
+    const visor = document.getElementById("visor");
+    const btnTema = document.getElementById("btnTema");
+
+    function cargarPagina(archivo, boton) {
+        visor.src = archivo;
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("activo"));
+        if (boton) boton.classList.add("activo");
+    }
+
+    function aplicarTema(tema) {
+        const esOscuro = tema === "oscuro";
+        document.body.classList.toggle("dark-mode", esOscuro);
+        btnTema.textContent = esOscuro ? "☀️ Claro" : "🌙 Oscuro";
+        localStorage.setItem("tema", esOscuro ? "oscuro" : "claro");
+
+        try {
+            if (visor.contentWindow) {
+                visor.contentWindow.postMessage({ tema: esOscuro ? "oscuro" : "claro" }, "*");
+            }
+        } catch (e) {}
+    }
+
+    function alternarTema() {
+        const actual = document.body.classList.contains("dark-mode") ? "oscuro" : "claro";
+        aplicarTema(actual === "oscuro" ? "claro" : "oscuro");
+    }
+
+    // Reenviar tema cuando el iframe termine de cargar una nueva vista
+    visor.addEventListener("load", () => {
+        const tema = document.body.classList.contains("dark-mode") ? "oscuro" : "claro";
+        try {
+            visor.contentWindow.postMessage({ tema }, "*");
+        } catch (e) {}
+    });
+
+    // Inicializar tema guardado
+    aplicarTema(localStorage.getItem("tema") === "oscuro" ? "oscuro" : "claro");
+
+    // Leer automáticamente la versión desde sw.js
+    fetch("/sw.js", { cache: "no-store" })
+        .then(res => res.text())
+        .then(codigo => {
+            const match = codigo.match(/CACHE_NAME\s*=\s*["']electroapp-([^"']+)["']/);
+            if (match && match[1]) {
+                document.getElementById("appVersion").textContent = match[1];
+            }
+        })
+        .catch(() => {});
+
+    // Registro del Service Worker sin falsos positivos
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").then((reg) => {
+            reg.addEventListener("updatefound", () => {
+                const newWorker = reg.installing;
+                if (!newWorker) return;
+                newWorker.addEventListener("statechange", () => {
+                    if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                        document.getElementById("bannerActualizacion").style.display = "flex";
+                    }
+                });
             });
-        });
-    });
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-        document.getElementById("bannerActualizacion").style.display = "flex";
-    });
-}
+        }).catch(() => {});
+    }
 </script>
 </body>
 </html>
