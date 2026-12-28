@@ -114,6 +114,11 @@
     </div>
 </div>
 
+<div class="contenedor">
+    <h2>🕒 Historial de Ensamblajes (Compensación)</h2>
+    <div id="historialEnsamblajes">Cargando historial...</div>
+</div>
+
 <!-- Modal Clonar / Escalar BOM -->
 <div id="modalClonar" class="modal-fondo">
     <div class="modal-caja">
@@ -171,6 +176,11 @@
             await cargarProyectos();
         } catch (e) {
             mostrarError("Fallo al cargar tus proyectos: " + e.message);
+        }
+        try {
+            await cargarHistorialEnsamblajes();
+        } catch (e) {
+            mostrarError("Fallo al cargar historial de ensamblajes: " + e.message);
         }
     }
 
@@ -380,6 +390,42 @@
             inicializar();
         } else {
             alert("Error al ensamblar: " + await res.text());
+        }
+    }
+
+    async function cargarHistorialEnsamblajes() {
+        const cont = document.getElementById("historialEnsamblajes");
+        const res = await fetch(`${API_URL}/ensamblajes`);
+        if (!res.ok) { cont.innerHTML = "<p>No se pudo cargar el historial.</p>"; return; }
+        const lista = await res.json();
+        if (!lista.length) { cont.innerHTML = "<p>Todavía no hay ensamblajes registrados.</p>"; return; }
+
+        let html = `<table class="tabla-bom"><tr><th>#</th><th>Proyecto</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr>`;
+        for (const e of lista) {
+            const aplicado = e.estado === "aplicado";
+            html += `<tr>
+                <td>${e.id}</td>
+                <td>${e.proyecto_nombre}</td>
+                <td>${e.creado_en}</td>
+                <td>${aplicado ? '<span class="stock-ok">Aplicado</span>' : '<span class="stock-falta">Revertido</span>'}</td>
+                <td>${aplicado
+                    ? `<button class="btn-lote" onclick="revertirEnsamblaje(${e.id})">↩️ Revertir</button>`
+                    : "—"}</td>
+            </tr>`;
+        }
+        html += `</table>`;
+        cont.innerHTML = html;
+    }
+
+    async function revertirEnsamblaje(id) {
+        if (!confirm(`¿Devolver el stock descontado en el ensamblaje #${id}?`)) return;
+        const res = await fetch(`${API_URL}/ensamblajes/${id}/revertir`, { method: "POST" });
+        const data = await res.json();
+        if (res.ok) {
+            alert("✅ " + data.mensaje);
+            inicializar();
+        } else {
+            alert("❌ " + (data.detail || "No se pudo revertir."));
         }
     }
 

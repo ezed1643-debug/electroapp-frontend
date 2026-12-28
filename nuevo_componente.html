@@ -72,7 +72,7 @@
 
 <div class="contenedor">
     <h2>➕ Agregar al Inventario (Auto-Datasheet)</h2>
-    <p>Ingresa el MPN exacto, categoría y dónde se guarda.</p>
+    <p>Ingresa el MPN exacto, categoría y dónde se guarda. El sistema evita duplicados aunque cambien mayúsculas o guiones.</p>
     
     <label for="mpn">Manufacturer Part Number (MPN):</label>
     <input type="text" id="mpn" placeholder="Ej: LM358P" required>
@@ -119,6 +119,11 @@
         <a href="https://electro-api-backend.onrender.com/exportar/csv" class="btn-link btn-azul" download>⬇️ Exportar CSV</a>
         <a href="https://electro-api-backend.onrender.com/exportar/json" class="btn-link btn-cian" download>⬇️ Exportar JSON</a>
     </div>
+    <label for="modoDuplicado">Si el MPN ya existe al importar:</label>
+    <select id="modoDuplicado">
+        <option value="sumar" selected>Sumar al stock existente</option>
+        <option value="reemplazar">Reemplazar stock con el valor del CSV</option>
+    </select>
     <label for="archivoCsv">Importar desde planilla CSV (columnas: mpn, categoria, stock, ubicacion, encapsulado):</label>
     <input type="file" id="archivoCsv" accept=".csv">
     <button id="btnImportar" class="btn-azul" onclick="importarCsv()">⬆️ Subir e Importar CSV</button>
@@ -174,7 +179,7 @@
                 document.getElementById("stock").value = "0";
             } else {
                 divMensaje.className = "mensaje error";
-                divMensaje.innerText = "❌ Error: " + data.detail;
+                divMensaje.innerText = "❌ " + (data.detail || "No se pudo guardar.");
             }
         } catch (error) {
             divCargando.style.display = "none";
@@ -189,6 +194,7 @@
         const input = document.getElementById("archivoCsv");
         const btn = document.getElementById("btnImportar");
         const msg = document.getElementById("msgImport");
+        const modo = document.getElementById("modoDuplicado").value;
         if (!input.files.length) { alert("Selecciona un archivo .csv primero."); return; }
 
         const formData = new FormData();
@@ -198,7 +204,10 @@
         msg.style.display = "none";
 
         try {
-            const res = await fetch(`${API_URL}/importar/csv`, { method: "POST", body: formData });
+            const res = await fetch(`${API_URL}/importar/csv?modo_duplicado=${encodeURIComponent(modo)}`, {
+                method: "POST",
+                body: formData
+            });
             const data = await res.json();
             msg.style.display = "block";
             if (res.ok) {
