@@ -14,13 +14,24 @@
         @media(min-width: 768px) { .cabecera { flex-direction: row; justify-content: space-between; align-items: center; } }
         
         h2 { color: #333; margin: 0; font-size: 20px; }
-        .buscador { padding: 10px; width: 100%; max-width: 300px; border: 1px solid #ccc; border-radius: 20px; font-size: 16px; outline: none; box-sizing: border-box; transition: 0.3s; }
+
+        .filtros { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+        @media(min-width: 768px) { .filtros { flex-direction: row; width: auto; } }
+
+        .buscador, .selector-categoria { padding: 10px 14px; width: 100%; border: 1px solid #ccc; border-radius: 20px; font-size: 15px; outline: none; box-sizing: border-box; transition: 0.3s; background-color: white; color: #333; }
+        @media(min-width: 768px) {
+            .buscador { width: 240px; }
+            .selector-categoria { width: 200px; }
+        }
         
         table { width: 100%; border-collapse: collapse; min-width: 600px; }
         th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; transition: 0.3s; font-size: 14px; }
         th { background-color: #0056b3; color: white; }
         tr:hover { background-color: #f1f1f1; }
         
+        /* Etiqueta visual para la categoría */
+        .badge-categoria { display: inline-block; padding: 3px 8px; border-radius: 12px; background-color: #e9ecef; color: #333; font-size: 13px; }
+
         /* Botones generales */
         button { border: none; border-radius: 5px; cursor: pointer; transition: 0.3s; }
         .btn-borrar { background-color: #dc3545; color: white; padding: 6px 10px; }
@@ -45,8 +56,9 @@
         body.dark-mode th { background-color: #0f3460; color: white; border-bottom: none; }
         body.dark-mode td { border-bottom-color: #2a2a35; }
         body.dark-mode tr:hover { background-color: #2a2a35; }
-        body.dark-mode input { background-color: #2a2a35; color: white; border: 1px solid #444; }
-        body.dark-mode input:focus { border-color: #4da3ff; }
+        body.dark-mode input, body.dark-mode select { background-color: #2a2a35; color: white; border: 1px solid #444; }
+        body.dark-mode input:focus, body.dark-mode select:focus { border-color: #4da3ff; }
+        body.dark-mode .badge-categoria { background-color: #2a2a35; color: #9ec5fe; }
         body.dark-mode .btn-stock { background-color: #333; color: white; }
         body.dark-mode .btn-stock:hover { background-color: #555; }
     </style>
@@ -84,7 +96,12 @@
 <div class="contenedor">
     <div class="cabecera">
         <h2>📦 Inventario General</h2>
-        <input type="text" id="inputBuscador" class="buscador" placeholder="🔍 Buscar por MPN o Nombre..." oninput="filtrarTabla()">
+        <div class="filtros">
+            <select id="filtroCategoria" class="selector-categoria" onchange="filtrarTabla()">
+                <option value="">Todas las categorías</option>
+            </select>
+            <input type="text" id="inputBuscador" class="buscador" placeholder="🔍 Buscar por MPN o Categoría..." oninput="filtrarTabla()">
+        </div>
     </div>
     
     <div class="tabla-responsiva">
@@ -92,7 +109,7 @@
             <thead>
                 <tr>
                     <th>MPN</th>
-                    <th>Nombre</th>
+                    <th>Categoría</th>
                     <th>Stock</th>
                     <th>Datasheet</th>
                     <th>Acciones</th>
@@ -116,9 +133,35 @@
             const respuesta = await fetch(`${API_URL}/componentes`);
             if (!respuesta.ok) throw new Error(`Error HTTP`);
             componentesDB = await respuesta.json();
-            renderizarTabla(componentesDB);
+            actualizarOpcionesCategoria();
+            filtrarTabla();
         } catch (error) {
             cuerpo.innerHTML = `<tr><td colspan='5' style='text-align:center; color:red;'>❌ Error conectando al servidor.</td></tr>`;
+        }
+    }
+
+    function actualizarOpcionesCategoria() {
+        const select = document.getElementById("filtroCategoria");
+        const seleccionActual = select.value;
+
+        // Extraemos categorías únicas ordenadas alfabéticamente
+        const categorias = [...new Set(
+            componentesDB
+                .map(c => (c.nombre || "").trim())
+                .filter(c => c.length > 0)
+        )].sort((a, b) => a.localeCompare(b, 'es'));
+
+        select.innerHTML = '<option value="">Todas las categorías</option>';
+        categorias.forEach(cat => {
+            const option = document.createElement("option");
+            option.value = cat;
+            option.textContent = cat;
+            select.appendChild(option);
+        });
+
+        // Si la categoría seleccionada sigue existiendo, la conservamos
+        if (categorias.includes(seleccionActual)) {
+            select.value = seleccionActual;
         }
     }
 
@@ -126,16 +169,17 @@
         const cuerpo = document.getElementById("cuerpoTabla");
         cuerpo.innerHTML = ""; 
         if (datos.length === 0) {
-            cuerpo.innerHTML = "<tr><td colspan='5' style='text-align:center;'>No hay componentes.</td></tr>";
+            cuerpo.innerHTML = "<tr><td colspan='5' style='text-align:center;'>No hay componentes que coincidan.</td></tr>";
             return;
         }
 
         datos.forEach(comp => {
             const urlSeguraPDF = `https://www.alldatasheet.com/view.jsp?Searchword=${encodeURIComponent(comp.mpn)}`;
+            const categoria = comp.nombre || "Sin categoría";
 
             let fila = `<tr>
                 <td><strong>${comp.mpn}</strong></td>
-                <td>${comp.nombre}</td>
+                <td><span class="badge-categoria">${categoria}</span></td>
                 <td>
                     <div class="controles-stock">
                         <button class="btn-stock" onclick="modificarStock(${comp.id}, ${comp.stock - 1})" ${comp.stock <= 0 ? 'disabled' : ''}>🔽</button>
@@ -160,7 +204,7 @@
         const idx = componentesDB.findIndex(c => c.id === id);
         if (idx > -1) {
             componentesDB[idx].stock = nuevoStock;
-            renderizarTabla(componentesDB);
+            filtrarTabla();
         }
 
         try {
@@ -177,8 +221,17 @@
     }
 
     function filtrarTabla() {
-        const texto = document.getElementById("inputBuscador").value.toLowerCase();
-        const filtrados = componentesDB.filter(comp => comp.mpn.toLowerCase().includes(texto) || comp.nombre.toLowerCase().includes(texto));
+        const texto = document.getElementById("inputBuscador").value.toLowerCase().trim();
+        const categoriaSeleccionada = document.getElementById("filtroCategoria").value.toLowerCase().trim();
+
+        const filtrados = componentesDB.filter(comp => {
+            const mpn = (comp.mpn || "").toLowerCase();
+            const cat = (comp.nombre || "").toLowerCase().trim();
+            const coincideTexto = !texto || mpn.includes(texto) || cat.includes(texto);
+            const coincideCategoria = !categoriaSeleccionada || cat === categoriaSeleccionada;
+            return coincideTexto && coincideCategoria;
+        });
+
         renderizarTabla(filtrados);
     }
 
