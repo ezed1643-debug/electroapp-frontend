@@ -163,6 +163,7 @@
     <button class="activo" onclick="cargarPagina('inventario.html', this)">📦 Inventario</button>
     <button onclick="cargarPagina('nuevo_componente.html', this)">➕ Agregar / CSV</button>
     <button onclick="cargarPagina('proyectos.html', this)">🛠️ Proyectos</button>
+    <button onclick="cargarPagina('utilidades.html', this)">🧰 Utilidades</button>
 </nav>
 
 <main>
@@ -202,7 +203,6 @@
         aplicarTema(actual === "oscuro" ? "claro" : "oscuro");
     }
 
-    // Reenviar tema cuando el iframe termine de cargar una nueva vista
     visor.addEventListener("load", () => {
         const tema = document.body.classList.contains("dark-mode") ? "oscuro" : "claro";
         try {
@@ -210,10 +210,8 @@
         } catch (e) {}
     });
 
-    // Inicializar tema guardado
     aplicarTema(localStorage.getItem("tema") === "oscuro" ? "oscuro" : "claro");
 
-    // Leer automáticamente la versión desde sw.js
     fetch("/sw.js", { cache: "no-store" })
         .then(res => res.text())
         .then(codigo => {
@@ -224,7 +222,6 @@
         })
         .catch(() => {});
 
-    // Registro del Service Worker sin falsos positivos
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").then((reg) => {
             reg.addEventListener("updatefound", () => {
